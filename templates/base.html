@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}WORK OF AIOU{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+{% if current_user %}
+<div class="layout">
+<aside class="sidebar">
+  <div class="brand"><div class="brand-icon">A</div><div><b>WORK OF AIOU</b><small>Personal Management</small></div></div>
+  <nav>
+    <a href="{{ url_for('dashboard') }}">▦ <span>Dashboard</span></a>
+    <a href="{{ url_for('students') }}">♙ <span>Student Records</span></a>
+    <a href="{{ url_for('student_new') }}">＋ <span>Add Student</span></a>
+    <a href="{{ url_for('payments') }}">▤ <span>Payments</span></a>
+    <a href="{{ url_for('payment_new') }}">＋ <span>Add Payment</span></a>
+    <a href="{{ url_for('reports') }}">▥ <span>Reports</span></a>
+    {% if current_role == 'admin' %}
+    <div class="nav-label">ADMINISTRATION</div>
+    <a href="{{ url_for('import_export') }}">⇅ <span>Excel Import / Export</span></a>
+    <a href="{{ url_for('backups') }}">◫ <span>Database Backups</span></a>
+    {% endif %}
+  </nav>
+  <div class="sidebar-bottom"><span class="status-dot"></span> Local &amp; Private</div>
+</aside>
+<main class="main">
+<header class="topbar"><div><span class="eyebrow">PERSONAL RECORD SYSTEM</span><h1>{% block heading %}Dashboard{% endblock %}</h1></div>
+<div class="user-area"><div class="avatar">{{ current_user[0]|upper }}</div><div><b>{{ current_user }}</b><small>{{ current_role|title }}</small></div>
+<form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="_csrf" value="{{ csrf_token }}"><button class="btn btn-light btn-sm">Logout</button></form></div></header>
+<section class="content">
+{% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}{% for category,message in messages %}<div class="alert alert-{{ category }}">{{ message }}</div>{% endfor %}{% endif %}{% endwith %}
+{% block content %}{% endblock %}
+</section>
+<footer>WORK OF AIOU · Private personal-use application · Not an official AIOU website</footer>
+</main></div>
+{% else %}
+{% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}{% for category,message in messages %}<div class="alert alert-{{ category }} login-alert">{{ message }}</div>{% endfor %}{% endif %}{% endwith %}
+{% block auth_content %}{% endblock %}
+{% endif %}
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body></html>

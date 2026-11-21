@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block heading %}{{ 'Edit Payment' if payment else 'Add Payment' }}{% endblock %}
+{% block content %}
+<div class="panel narrow"><div class="panel-head"><h3>Payment Received Details</h3></div><form method="post"><input type="hidden" name="_csrf" value="{{ csrf_token }}">
+<div class="form-stack">
+<label>NAME / STUDENT</label><select name="student_id" required><option value="">Select student</option>{% for s in students %}<option value="{{ s.id }}" {% if payment and payment.student_id==s.id %}selected{% endif %}>{{ s.name }}{% if s.roll_number %} — {{ s.roll_number }}{% endif %}</option>{% endfor %}</select>
+<label>AMOUNT</label><input type="number" name="amount" min="0" step="0.01" required value="{{ payment.amount if payment else '' }}">
+<label>DATE</label><input type="date" name="payment_date" required value="{{ payment.payment_date if payment else '' }}">
+<label>TIME</label><input type="time" name="payment_time" value="{{ payment.payment_time if payment else '' }}">
+<label>PURPOSE</label><select name="purpose" required>{% for p in purposes %}<option value="{{ p }}" {% if payment and payment.purpose==p %}selected{% endif %}>{{ p }}</option>{% endfor %}</select>
+<div class="form-actions"><a class="btn btn-light" href="{{ url_for('payments') }}">Cancel</a><button class="btn btn-primary">Save Payment</button></div>
+</div></form></div>
+{% endblock %}

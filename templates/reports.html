@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block heading %}Reports{% endblock %}
+{% block content %}
+<div class="panel"><div class="panel-head"><h3>Filter Payment Report</h3></div><form method="get" class="search-form"><label>From <input type="date" name="start" value="{{ start }}"></label><label>To <input type="date" name="end" value="{{ end }}"></label><button class="btn btn-dark">Apply Filter</button><a class="btn btn-light" href="{{ url_for('reports') }}">Clear</a></form></div>
+<div class="stats-grid compact"><div class="stat-card"><small>Amount Received (filtered)</small><strong>Rs. {{ "%.2f"|format(received) }}</strong></div><div class="stat-card"><small>Total Expenses</small><strong>Rs. {{ "%.2f"|format(expenses) }}</strong></div><div class="stat-card"><small>Total Savings</small><strong>Rs. {{ "%.2f"|format(savings) }}</strong></div></div>
+<div class="two-col"><div class="panel"><div class="panel-head"><h3>Purpose-wise Payments</h3></div><table><thead><tr><th>Purpose</th><th>Amount</th></tr></thead><tbody>{% for p,a in purpose_totals.items() %}<tr><td>{{ p }}</td><td>Rs. {{ "%.2f"|format(a) }}</td></tr>{% else %}<tr><td colspan="2" class="empty">No data for this period.</td></tr>{% endfor %}</tbody></table></div>
+<div class="panel"><div class="panel-head"><h3>Case Status Summary</h3></div><table><thead><tr><th>Status</th><th>Cases</th></tr></thead><tbody>{% for st in statuses %}<tr><td>{{ st }}</td><td>{{ students|selectattr('status','equalto',st)|list|length }}</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

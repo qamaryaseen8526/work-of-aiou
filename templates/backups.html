@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block heading %}Database Backups{% endblock %}
+{% block content %}
+<div class="panel"><div class="panel-head"><h3>Backup & Restore</h3><form method="post" action="{{ url_for('backup') }}"><input type="hidden" name="_csrf" value="{{ csrf_token }}"><button class="btn btn-primary">＋ Create Backup Now</button></form></div>
+<p class="muted">A safety backup is created automatically before restoring another backup.</p>
+<div class="table-wrap"><table><thead><tr><th>Backup File</th><th>Size</th><th>Actions</th></tr></thead><tbody>{% for b in backups %}<tr><td>{{ b.name }}</td><td>{{ (b.stat().st_size/1024)|round(1) }} KB</td><td class="actions"><a href="{{ url_for('backup_download',name=b.name) }}">Download</a><form method="post" action="{{ url_for('backup_restore',name=b.name) }}" onsubmit="return confirm('Restore this database backup? A safety backup will be created first.')"><input type="hidden" name="_csrf" value="{{ csrf_token }}"><button class="link-danger">Restore</button></form></td></tr>{% else %}<tr><td colspan="3" class="empty">No backups yet.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

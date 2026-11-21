@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block heading %}Student Details{% endblock %}
+{% block content %}
+<div class="page-actions"><div><h2>{{ student.name }}</h2><p class="muted">{{ student.program }} · Roll: {{ student.roll_number }}</p></div><div>{% if current_role=='admin' %}<a class="btn btn-primary" href="{{ url_for('student_edit',sid=student.id) }}">Edit Student</a>{% endif %}<a class="btn btn-light" href="{{ url_for('students') }}">Back</a></div></div>
+<div class="stats-grid compact">
+<div class="stat-card"><small>Total Expense</small><strong>Rs. {{ "%.2f"|format(student.total_expense) }}</strong></div>
+<div class="stat-card"><small>Total Received</small><strong>Rs. {{ "%.2f"|format(student.total_amount_received) }}</strong></div>
+<div class="stat-card"><small>Savings</small><strong>Rs. {{ "%.2f"|format(student.savings) }}</strong></div>
+</div>
+<div class="panel"><div class="panel-head"><h3>Complete Record</h3></div><div class="detail-grid">
+{% for label,key in [('Name','name'),('Program','program'),('Roll Number','roll_number'),('Registration Number','reg_number'),('Department','department'),('Transcript','transcript'),('Duplicate Transcript','duplicate_transcript'),('Degree','degree'),('Duplicate Degree','duplicate_degree'),('Verification','verification'),('NOC','noc'),('Name Correction','name_correction'),('Other Issue','other_issue'),('Fee','fee'),('Other Expense','other_expense'),('Entry Date','entry_date'),('Reference','refrence'),('Through Whom','through_whom'),('Case Submitted Date','case_submitted_date'),('Status','status')]}<div><small>{{ label }}</small><b>{{ student[key] or '—' }}</b></div>{% endfor %}
+</div></div>
+<div class="panel"><div class="panel-head"><h3>Payment History</h3><a href="{{ url_for('payment_new') }}" class="btn btn-primary btn-sm">＋ Add Payment</a></div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Time</th><th>Purpose</th><th>Amount</th></tr></thead><tbody>{% for p in payments %}<tr><td>{{ p.payment_date }}</td><td>{{ p.payment_time }}</td><td>{{ p.purpose }}</td><td>Rs. {{ "%.2f"|format(p.amount) }}</td></tr>{% else %}<tr><td colspan="4" class="empty">No payments recorded.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

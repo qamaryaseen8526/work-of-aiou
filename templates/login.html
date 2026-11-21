@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Login · WORK OF AIOU{% endblock %}
+{% block auth_content %}
+<div class="login-wrap"><div class="login-card">
+<div class="login-logo">A</div><p class="eyebrow center">PRIVATE RECORD MANAGEMENT</p>
+<h1 class="login-title">WORK OF AIOU</h1><p class="muted center">Sign in to continue to your workspace</p>
+<form method="post" class="form-stack">
+<input type="hidden" name="_csrf" value="{{ csrf_token }}">
+<label>Username / CNIC Number</label><input name="username" autocomplete="username" required placeholder="Enter username or CNIC">
+<label>Password</label><input type="password" name="password" autocomplete="current-password" required placeholder="Enter password">
+<button class="btn btn-primary btn-wide">Login →</button>
+</form><div class="login-note">Authorized access only · Local computer use</div>
+</div></div>
+{% endblock %}
