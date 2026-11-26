@@ -1,8 +1,0 @@
-{% extends "base.html" %}{% block heading %}Student Records{% endblock %}
-{% block content %}
-<div class="page-actions"><form class="search-form" method="get"><input name="q" value="{{ q }}" placeholder="Search name, roll number, registration..."><select name="status"><option value="">All statuses</option>{% for x in statuses %}<option {% if selected_status==x %}selected{% endif %}>{{ x }}</option>{% endfor %}</select><button class="btn btn-dark">Search</button></form><a class="btn btn-primary" href="{{ url_for('student_new') }}">＋ Add Student</a></div>
-<div class="panel"><div class="table-wrap"><table><thead><tr><th>Name</th><th>Program</th><th>Roll Number</th><th>Reg. Number</th><th>Received</th><th>Status</th><th>Action</th></tr></thead><tbody>
-{% for s in students %}<tr><td><b>{{ s.name }}</b></td><td>{{ s.program }}</td><td>{{ s.roll_number }}</td><td>{{ s.reg_number }}</td><td>Rs. {{ "%.2f"|format(s.total_amount_received) }}</td><td><span class="pill">{{ s.status }}</span></td><td class="actions"><a href="{{ url_for('student_detail',sid=s.id) }}">View</a>{% if current_role=='admin' %}<a href="{{ url_for('student_edit',sid=s.id) }}">Edit</a><form method="post" action="{{ url_for('student_delete',sid=s.id) }}" onsubmit="return confirm('Delete this student and all linked payments?')"><input type="hidden" name="_csrf" value="{{ csrf_token }}"><button class="link-danger">Delete</button></form>{% endif %}</td></tr>
-{% else %}<tr><td colspan="7" class="empty">No records found.</td></tr>{% endfor %}
-</tbody></table></div></div>
-{% endblock %}

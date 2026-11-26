@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block heading %}Bulk Payment History{% endblock %}
+{% block content %}
+<div class="page-actions">
+  <div><h2>Payments From Senders</h2><p class="muted">Each sender receipt is counted once; allocations are linked to individual cases.</p></div>
+  <a class="btn btn-primary" href="{{ url_for('bulk_payment_new') }}">＋ Bulk Payment Received</a>
+</div>
+<div class="panel"><div class="table-wrap"><table>
+  <thead><tr><th>Sender</th><th>Total Received</th><th>Date</th><th>Time</th><th>Method</th><th>Cases</th><th>Departments</th><th>Purposes</th><th>Distributed</th><th>Remaining</th><th>Details</th></tr></thead>
+  <tbody>{% for receipt in receipts %}
+  <tr><td>{{ receipt.sender_name }}</td><td>Rs. {{ "%.2f"|format(receipt.amount_received) }}</td>
+    <td>{{ receipt.payment_date }}</td><td>{{ receipt.payment_time or '—' }}</td>
+    <td>{{ receipt.payment_method or '—' }}</td><td>{{ receipt.allocation_count }}</td>
+    <td>{{ receipt.departments or '—' }}</td>
+    <td>{{ receipt.purposes or '—' }}</td>
+    <td>Rs. {{ "%.2f"|format(receipt.total_distributed) }}</td>
+    <td>Rs. {{ "%.2f"|format(receipt.remaining_balance) }}</td>
+    <td><a href="{{ url_for('bulk_payment_detail', receipt_id=receipt.id) }}">View receipt</a></td></tr>
+  {% else %}<tr><td colspan="11" class="empty">No bulk receipts recorded.</td></tr>{% endfor %}</tbody>
+</table></div></div>
+{% endblock %}

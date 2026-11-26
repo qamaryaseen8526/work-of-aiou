@@ -3,6 +3,13 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}WORK OF AIOU{% endblock %}</title>
+{% if current_user %}
+<meta name="session-timeout-ms" content="{{ session_timeout_ms }}">
+<meta name="session-csrf-token" content="{{ csrf_token }}">
+<meta name="session-activity-url" content="{{ url_for('session_activity') }}">
+<meta name="session-expired-url" content="{{ url_for('session_expired') }}">
+<meta name="session-login-url" content="{{ url_for('login') }}">
+{% endif %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
@@ -13,9 +20,7 @@
   <nav>
     <a href="{{ url_for('dashboard') }}">▦ <span>Dashboard</span></a>
     <a href="{{ url_for('students') }}">♙ <span>Student Records</span></a>
-    <a href="{{ url_for('student_new') }}">＋ <span>Add Student</span></a>
-    <a href="{{ url_for('payments') }}">▤ <span>Payments</span></a>
-    <a href="{{ url_for('payment_new') }}">＋ <span>Add Payment</span></a>
+    <a href="{{ url_for('bulk_payment_history') }}">▧ <span>Bulk Payments</span></a>
     <a href="{{ url_for('reports') }}">▥ <span>Reports</span></a>
     {% if current_role == 'admin' %}
     <div class="nav-label">ADMINISTRATION</div>

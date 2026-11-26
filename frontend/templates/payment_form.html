@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block heading %}{{ 'Edit Payment' if payment else 'Add Payment' }}{% endblock %}
+{% block content %}
+<div class="panel narrow"><div class="panel-head"><h3>Payment Received Details</h3></div><form method="post"><input type="hidden" name="_csrf" value="{{ csrf_token }}">
+<div class="form-stack">
+<label for="case-search">STUDENT CASE</label>
+<div class="case-search" data-case-search data-search-url="{{ url_for('case_search') }}">
+<input id="case-search" type="search" autocomplete="off" placeholder="Search name, roll number, or registration number" role="combobox" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" aria-controls="case-search-results" required value="{% if selected_case %}Case #{{ selected_case.case_id }} — {{ selected_case.name }} · {{ selected_case.roll_number }} · {{ selected_case.reg_number }} · {{ selected_case.program }} · {{ selected_case.department }}{% endif %}">
+<input type="hidden" name="case_id" value="{{ selected_case.case_id if selected_case else '' }}">
+<div id="case-search-results" class="case-search-results" role="listbox" aria-label="Matching student cases" hidden></div>
+</div>
+<p id="case-search-status" class="case-search-status" aria-live="polite">{% if selected_case %}Selected Case #{{ selected_case.case_id }}{% else %}Type at least one character to search student cases.{% endif %}</p>
+<label for="through-whom">THROUGH WHOM</label><input id="through-whom" type="text" name="through_whom" autocomplete="off" value="{{ payment.through_whom if payment else '' }}">
+<label for="payment-given-by">PAYMENT GIVEN BY</label><input id="payment-given-by" type="text" name="payment_given_by" autocomplete="off" value="{{ payment.payment_given_by if payment else '' }}">
+<label>AMOUNT</label><input type="number" name="amount" min="0" step="0.01" required value="{{ payment.amount if payment else '' }}">
+<label>DATE</label><input type="date" name="payment_date" required value="{{ payment.payment_date if payment else '' }}">
+<label>TIME</label><input type="time" name="payment_time" value="{{ payment.payment_time if payment else '' }}">
+<label>PURPOSE</label><select name="purpose" required>{% for p in purposes %}<option value="{{ p }}" {% if payment and payment.purpose==p %}selected{% endif %}>{{ p }}</option>{% endfor %}</select>
+<div class="form-actions"><a class="btn btn-light" href="{{ url_for('payments') }}">Cancel</a><button class="btn btn-primary">Save Payment</button></div>
+</div></form></div>
+{% endblock %}

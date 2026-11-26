@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block heading %}{{ 'Edit Case' if student else 'Add New Case' }}{% endblock %}
+{% block content %}
+<div class="panel form-panel"><div class="panel-head"><h3>Student Profile / Case Information</h3><span class="muted">Saving a matching name, roll number and registration number adds a separate case to that profile.</span></div>
+<form method="post"><input type="hidden" name="_csrf" value="{{ csrf_token }}"><div class="form-grid">
+{% for f in fields %}
+{% set key = {'NAME':'name','ROLL NUMBER':'roll_number','REG. NUMBER':'reg_number','ENTRY DATE':'entry_date','CASE SUBMITTED DATE':'case_submitted_date','THROUGH WHOM':'through_whom','REFRENCE':'refrence'}.get(f, f.lower().replace(' ','_')) %}
+{% if f in ['TOTAL EXPENSE','TOTAL AMOUNT RECEIVED','SAVINGS'] %}
+<div class="field"><label>{{ f }}</label><input name="{{ f }}" type="number" step="0.01" value="{{ student[key] if student else '' }}"></div>
+{% elif f == 'STATUS' %}
+<div class="field"><label>{{ f }}</label><select name="{{ f }}">{% for st in statuses %}<option {% if student and student.status==st %}selected{% elif not student and st=='Pending' %}selected{% endif %}>{{ st }}</option>{% endfor %}{% if student and student.status not in statuses %}<option selected>{{ student.status }}</option>{% endif %}</select></div>
+{% else %}
+<div class="field"><label>{{ f }}{% if f=='NAME' %} *{% endif %}</label><input name="{{ f }}" value="{{ student[key]|date_input if student and f in ['ENTRY DATE','CASE SUBMITTED DATE'] else student[key] if student else '' }}" {% if f in ['FEE','OTHER EXPENSE'] %}type="text" inputmode="decimal"{% elif f in ['ENTRY DATE','CASE SUBMITTED DATE'] %}type="date"{% else %}type="text"{% endif %} {% if f=='NAME' %}required{% endif %}></div>
+{% endif %}
+{% endfor %}
+</div><div class="form-actions"><a class="btn btn-light" href="{{ url_for('students') }}">Cancel</a><button class="btn btn-primary">Save Record</button></div></form></div>
+{% endblock %}

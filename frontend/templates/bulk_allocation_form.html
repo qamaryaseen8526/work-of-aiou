@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% block heading %}Edit Bulk Allocation{% endblock %}
+{% block content %}
+<div class="panel narrow"><div class="panel-head"><h3>Allocation #{{ allocation.id }}</h3></div>
+<p class="muted">Receipt from {{ allocation.sender_name }} · {{ allocation.payment_date }} · Master Receipt #{{ allocation.receipt_id }}</p>
+<form method="post"><input type="hidden" name="_csrf" value="{{ csrf_token }}">
+  <div class="form-stack">
+    <label for="case-search">STUDENT CASE</label>
+    <div class="case-search" data-case-search data-search-url="{{ url_for('case_search') }}">
+      <input id="case-search" type="search" autocomplete="off" placeholder="Search name, roll number, or registration number"
+             role="combobox" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false"
+             aria-controls="case-search-results" required
+             value="Case #{{ selected_case.case_id }} — {{ selected_case.name }} · {{ selected_case.roll_number }} · {{ selected_case.reg_number }} · {{ selected_case.program }} · {{ selected_case.department }}">
+      <input type="hidden" name="case_id" value="{{ selected_case.case_id }}">
+      <div id="case-search-results" class="case-search-results" role="listbox" aria-label="Matching student cases" hidden></div>
+    </div>
+    <p id="case-search-status" class="case-search-status" data-case-search-status aria-live="polite">Selected Case #{{ selected_case.case_id }}</p>
+    <label>ALLOCATED AMOUNT</label><input type="number" name="amount" min="0.01" step="0.01" required value="{{ form_values.get('amount', allocation.amount) }}">
+    <label for="allocation-department">DEPARTMENT</label>
+    <select id="allocation-department" name="department" required>
+      <option value="">Select Department</option>
+      {% for department in allocation_departments %}<option value="{{ department }}" {% if form_values.get('department', allocation.department) == department %}selected{% endif %}>{{ department }}</option>{% endfor %}
+    </select>
+    <label for="allocation-purpose">PURPOSE</label>
+    <select id="allocation-purpose" name="allocation_purpose" required>
+      <option value="">Select Purpose</option>
+      {% for purpose in allocation_purposes %}<option value="{{ purpose }}" {% if form_values.get('allocation_purpose', allocation.allocation_purpose) == purpose %}selected{% endif %}>{{ purpose }}</option>{% endfor %}
+    </select>
+    <label>PURPOSE / DESCRIPTION (OPTIONAL)</label><input type="text" name="description" value="{{ form_values.get('description', allocation.purpose) }}">
+    <div class="form-actions"><a class="btn btn-light" href="{{ url_for('bulk_payment_detail',receipt_id=allocation.receipt_id) }}">Cancel</a><button class="btn btn-primary">Save Allocation</button></div>
+  </div>
+</form></div>
+{% endblock %}

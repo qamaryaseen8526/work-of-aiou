@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block heading %}Bulk Receipt #{{ receipt.id }}{% endblock %}
+{% macro allocation_row(row, index) %}
+<div class="bulk-allocation-row" data-allocation-row>
+  <div class="bulk-case-field">
+    <label for="bulk-case-search-{{ index }}">STUDENT CASE</label>
+    <div class="case-search" data-case-search data-search-url="{{ url_for('case_search') }}">
+      <input id="bulk-case-search-{{ index }}" type="search" name="case_label[]" autocomplete="off"
+             placeholder="Search name, roll number, or registration number"
+             role="combobox" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false"
+             aria-controls="bulk-case-results-{{ index }}" value="{{ row.case_label }}">
+      <input type="hidden" name="case_id[]" value="{{ row.case_id }}">
+      <div id="bulk-case-results-{{ index }}" class="case-search-results" role="listbox"
+           aria-label="Matching student cases" hidden></div>
+    </div>
+    <p class="case-search-status" data-case-search-status aria-live="polite">Type to find a student case.</p>
+  </div>
+  <label>ALLOCATED AMOUNT<input type="number" name="allocation_amount[]" min="0.01" step="0.01" value="{{ row.amount }}"></label>
+  <label>DEPARTMENT<select name="allocation_department[]" aria-required="true">
+    <option value="">Select Department</option>
+    {% for department in allocation_departments %}<option value="{{ department }}" {% if row.department == department %}selected{% endif %}>{{ department }}</option>{% endfor %}
+  </select><small data-department-status aria-live="polite"></small></label>
+  <label>PURPOSE<select name="allocation_purpose[]" aria-required="true">
+    <option value="">Select Purpose</option>
+    {% for purpose in allocation_purposes %}<option value="{{ purpose }}" {% if row.purpose == purpose %}selected{% endif %}>{{ purpose }}</option>{% endfor %}
+  </select><small data-purpose-status aria-live="polite"></small></label>
+  <label>PURPOSE / DESCRIPTION<input type="text" name="allocation_description[]" value="{{ row.description }}"></label>
+  <button type="button" class="btn btn-light btn-sm" data-remove-allocation>Remove</button>
+</div>
+{% endmacro %}
+{% block content %}
+<div class="page-actions">
+  <div><h2>{{ receipt.sender_name }}</h2><p class="muted">Master receipt #{{ receipt.id }} · {{ receipt.payment_date }} {{ receipt.payment_time }}</p></div>
+  <a class="btn btn-light" href="{{ url_for('bulk_payment_history') }}">Back to Payment History</a>
+</div>
+{% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
+<div class="stats-grid compact">
+  <div class="stat-card"><small>Total Amount Received</small><strong>Rs. {{ "%.2f"|format(receipt.amount_received) }}</strong></div>
+  <div class="stat-card"><small>Total Distributed</small><strong>Rs. {{ "%.2f"|format(receipt.total_distributed) }}</strong></div>
+  <div class="stat-card"><small>Undistributed Balance</small><strong>Rs. {{ "%.2f"|format(receipt.remaining_balance) }}</strong></div>
+</div>
+<div class="panel"><div class="detail-grid">
+  {% for label,value in [('Payment Method',receipt.payment_method),('Reference / Transaction',receipt.reference_number),('Notes',receipt.notes)] %}
+  <div><small>{{ label }}</small><b>{{ value or '—' }}</b></div>{% endfor %}
+</div></div>
+<div class="panel"><div class="panel-head"><h3>Student Case Allocations</h3></div><div class="table-wrap"><table>
+  <thead><tr><th>Allocation ID</th><th>Student / Case</th><th>Roll Number</th><th>Registration Number</th><th>Program</th><th>Case Type</th><th>Department</th><th>Purpose</th><th>Purpose / Description</th><th>Allocated</th>{% if current_role=='admin' %}<th>Actions</th>{% endif %}</tr></thead>
+  <tbody>{% for allocation in allocations %}<tr>
+    <td>{{ allocation.id }}</td><td>{{ allocation.name }} · #{{ allocation.case_id }}</td>
+    <td>{{ allocation.roll_number }}</td><td>{{ allocation.reg_number }}</td><td>{{ allocation.program }}</td><td>{{ allocation.case_department }}</td>
+    <td>{{ allocation.department or '—' }}</td><td>{{ allocation.allocation_purpose or '—' }}</td>
+    <td>{{ allocation.purpose or '—' }}</td><td>Rs. {{ "%.2f"|format(allocation.amount) }}</td>
+    {% if current_role=='admin' %}<td class="actions"><a href="{{ url_for('bulk_allocation_edit',allocation_id=allocation.id) }}">Edit</a>
+      <form method="post" action="{{ url_for('bulk_allocation_delete',allocation_id=allocation.id) }}" onsubmit="return confirm('Delete this allocation? The sender receipt will remain unchanged.')">
+        <input type="hidden" name="_csrf" value="{{ csrf_token }}"><button class="link-danger">Delete</button></form></td>{% endif %}
+  </tr>{% else %}<tr><td colspan="{{ 11 if current_role=='admin' else 10 }}" class="empty">No case allocations yet.</td></tr>{% endfor %}</tbody>
+</table></div></div>
+<form method="post" class="panel form-panel" data-bulk-calculator data-available-amount="{{ receipt.remaining_balance }}">
+  <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+  <div class="panel-head bulk-section-head"><h3>Distribute Remaining Balance</h3><button type="button" class="btn btn-light btn-sm" data-add-allocation>＋ Add Another Student</button></div>
+  <div class="bulk-allocation-list" data-allocation-list>
+    {% for row in allocation_rows %}{{ allocation_row(row, loop.index0) }}{% endfor %}
+  </div>
+  <template data-allocation-template>{{ allocation_row({'case_id':'','case_label':'','amount':'','purpose':'','description':'','department':''}, 'template') }}</template>
+  <div class="bulk-calculator">
+    <div><small>Available to Distribute</small><strong data-calc-total>Rs. {{ "%.2f"|format(receipt.remaining_balance) }}</strong></div>
+    <div><small>New Allocations</small><strong data-calc-distributed>Rs. 0.00</strong></div>
+    <div><small>Balance After Allocation</small><strong data-calc-remaining>Rs. {{ "%.2f"|format(receipt.remaining_balance) }}</strong></div>
+  </div>
+  <div class="form-actions"><button class="btn btn-primary">Save Allocations</button></div>
+</form>
+{% endblock %}

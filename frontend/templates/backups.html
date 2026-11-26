@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block heading %}Database Backups{% endblock %}
+{% block content %}
+{% if vercel_deployment %}
+<div class="panel"><div class="panel-head"><h3>Neon Database Backups</h3></div>
+<p class="muted">Vercel function storage is temporary and is not used for database backups. Manage PostgreSQL backups and restores through Neon branches and point-in-time restore.</p>
+<a class="btn btn-primary" href="https://console.neon.tech/app/projects" target="_blank" rel="noopener noreferrer">Open Neon Console</a>
+</div>
+{% else %}
+<div class="panel"><div class="panel-head"><h3>Backup & Restore</h3><form method="post" action="{{ url_for('backup') }}"><input type="hidden" name="_csrf" value="{{ csrf_token }}"><button class="btn btn-primary">＋ Create Backup Now</button></form></div>
+<p class="muted">Use the .db download to restore your application. To open and view backup records in Excel, download its .xlsx copy. A safety backup is created automatically before restoring.</p>
+<div class="table-wrap"><table><thead><tr><th>Backup File</th><th>Size</th><th>Actions</th></tr></thead><tbody>{% for b in backups %}<tr><td>{{ b.name }}</td><td>{{ (b.stat().st_size/1024)|round(1) }} KB</td><td class="actions"><a href="{{ url_for('backup_download',name=b.name) }}">Download .db</a><a href="{{ url_for('backup_export_excel',name=b.name) }}">Open in Excel (.xlsx)</a><form method="post" action="{{ url_for('backup_restore',name=b.name) }}" onsubmit="return confirm('Restore this database backup? A safety backup will be created first.')"><input type="hidden" name="_csrf" value="{{ csrf_token }}"><button class="link-danger">Restore</button></form></td></tr>{% else %}<tr><td colspan="3" class="empty">No backups yet.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endif %}
+{% endblock %}

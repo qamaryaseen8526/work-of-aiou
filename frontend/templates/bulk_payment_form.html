@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block heading %}Bulk Payment Received{% endblock %}
+{% macro allocation_row(row, index) %}
+<div class="bulk-allocation-row" data-allocation-row>
+  <div class="bulk-case-field">
+    <label for="bulk-case-search-{{ index }}">STUDENT CASE</label>
+    <div class="case-search" data-case-search data-search-url="{{ url_for('case_search') }}">
+      <input id="bulk-case-search-{{ index }}" type="search" name="case_label[]" autocomplete="off"
+             placeholder="Search name, roll number, or registration number"
+             role="combobox" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false"
+             aria-controls="bulk-case-results-{{ index }}" value="{{ row.case_label }}">
+      <input type="hidden" name="case_id[]" value="{{ row.case_id }}">
+      <div id="bulk-case-results-{{ index }}" class="case-search-results" role="listbox"
+           aria-label="Matching student cases" hidden></div>
+    </div>
+    <p class="case-search-status" data-case-search-status aria-live="polite">Type to find a student case.</p>
+  </div>
+  <label>ALLOCATED AMOUNT<input type="number" name="allocation_amount[]" min="0.01" step="0.01" value="{{ row.amount }}"></label>
+  <label>DEPARTMENT<select name="allocation_department[]" aria-required="true">
+    <option value="">Select Department</option>
+    {% for department in allocation_departments %}<option value="{{ department }}" {% if row.department == department %}selected{% endif %}>{{ department }}</option>{% endfor %}
+  </select><small data-department-status aria-live="polite"></small></label>
+  <label>PURPOSE<select name="allocation_purpose[]" aria-required="true">
+    <option value="">Select Purpose</option>
+    {% for purpose in allocation_purposes %}<option value="{{ purpose }}" {% if row.purpose == purpose %}selected{% endif %}>{{ purpose }}</option>{% endfor %}
+  </select><small data-purpose-status aria-live="polite"></small></label>
+  <label>PURPOSE / DESCRIPTION<input type="text" name="allocation_description[]" value="{{ row.description }}"></label>
+  <button type="button" class="btn btn-light btn-sm" data-remove-allocation>Remove</button>
+</div>
+{% endmacro %}
+{% block content %}
+<div class="page-actions">
+  <div><h2>Record Payment From Sender</h2><p class="muted">Record the full receipt once, then optionally allocate it to individual cases.</p></div>
+  <a class="btn btn-light" href="{{ url_for('bulk_payment_history') }}">Payment History</a>
+</div>
+{% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
+<form method="post" class="panel form-panel" data-bulk-calculator>
+  <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+  <div class="bulk-receipt-fields">
+    <label>PAYMENT SENDER NAME<input type="text" name="sender_name" required value="{{ receipt_values.get('sender_name','') }}"></label>
+    <label>TOTAL AMOUNT RECEIVED<input type="number" name="amount_received" min="0.01" step="0.01" required value="{{ receipt_values.get('amount_received','') }}"></label>
+    <label>PAYMENT DATE<input type="date" name="payment_date" required value="{{ receipt_values.get('payment_date','') }}"></label>
+    <label>PAYMENT TIME<input type="time" name="payment_time" value="{{ receipt_values.get('payment_time','') }}"></label>
+    <label>PAYMENT TYPE / METHOD<input type="text" name="payment_method" placeholder="Cash, Bank Transfer, Online..." value="{{ receipt_values.get('payment_method','') }}"></label>
+    <label>REFERENCE / TRANSACTION NUMBER<input type="text" name="reference_number" value="{{ receipt_values.get('reference_number','') }}"></label>
+    <label class="bulk-notes">NOTES / DESCRIPTION<textarea name="notes" rows="2">{{ receipt_values.get('notes','') }}</textarea></label>
+  </div>
+  <div class="panel-head bulk-section-head"><h3>Distribute to Student Cases</h3><button type="button" class="btn btn-light btn-sm" data-add-allocation>＋ Add Another Student</button></div>
+  <div class="bulk-allocation-list" data-allocation-list>
+    {% for row in allocation_rows %}{{ allocation_row(row, loop.index0) }}{% endfor %}
+  </div>
+  <template data-allocation-template>{{ allocation_row({'case_id':'','case_label':'','amount':'','purpose':'','description':'','department':''}, 'template') }}</template>
+  <div class="bulk-calculator">
+    <div><small>Total Amount Received</small><strong data-calc-total>Rs. 0.00</strong></div>
+    <div><small>Total Distributed</small><strong data-calc-distributed>Rs. 0.00</strong></div>
+    <div><small>Remaining Balance</small><strong data-calc-remaining>Rs. 0.00</strong></div>
+  </div>
+  <div class="form-actions"><a class="btn btn-light" href="{{ url_for('bulk_payment_history') }}">Cancel</a><button class="btn btn-primary">Save Bulk Receipt</button></div>
+</form>
+{% endblock %}

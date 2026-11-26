@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "python build_vercel.py",
+  "functions": {
+    "app.py": {
+      "includeFiles": "frontend/templates/**"
+    }
+  }
+}

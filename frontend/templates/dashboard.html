@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% block heading %}Dashboard{% endblock %}
+{% block content %}
+<div class="welcome"><div><h2>Welcome back, {{ current_user }}</h2><p>Your AIOU work and financial overview.</p></div><a class="btn btn-primary" href="{{ url_for('student_new') }}">＋ Add Student</a></div>
+<div class="stats-grid">
+<div class="stat-card"><span class="stat-icon blue">♙</span><small>Student Profiles</small><strong>{{ stats.students }}</strong></div>
+<div class="stat-card"><span class="stat-icon teal">▣</span><small>Total Cases</small><strong>{{ stats.cases }}</strong></div>
+<div class="stat-card"><span class="stat-icon green">▤</span><small>Total Amount Received</small><strong>Rs. {{ "%.2f"|format(stats.received) }}</strong></div>
+<div class="stat-card"><span class="stat-icon orange">↗</span><small>Total Expenses</small><strong>Rs. {{ "%.2f"|format(stats.expenses) }}</strong></div>
+<div class="stat-card"><span class="stat-icon purple">◎</span><small>Total Savings</small><strong>Rs. {{ "%.2f"|format(stats.savings) }}</strong></div>
+<div class="stat-card"><span class="stat-icon red">◷</span><small>Pending Cases</small><strong>{{ stats.pending }}</strong></div>
+<div class="stat-card"><span class="stat-icon teal">✓</span><small>Completed Cases</small><strong>{{ stats.completed }}</strong></div>
+</div>
+<div class="two-col">
+<div class="panel"><div class="panel-head"><h3>Recent Cases</h3><a href="{{ url_for('students') }}">View all →</a></div>
+<div class="table-wrap"><table><thead><tr><th>Case ID</th><th>Name</th><th>Department</th><th>Roll Number</th><th>Status</th></tr></thead><tbody>
+{% for s in students %}<tr><td>#{{ s.id }}</td><td><a class="table-link" href="{{ url_for('student_detail',sid=s.internal_id) }}">{{ s.name }}</a></td><td>{{ s.department }}</td><td>{{ s.roll_number }}</td><td><span class="pill">{{ s.status }}</span></td></tr>{% else %}<tr><td colspan="5" class="empty">No case records yet.</td></tr>{% endfor %}
+</tbody></table></div></div>
+<div class="panel"><div class="panel-head"><h3>Recent Payments</h3><a href="{{ url_for('payments') }}">View all →</a></div>
+<div class="table-wrap"><table><thead><tr><th>Student / Case</th><th>Amount</th><th>Purpose</th></tr></thead><tbody>
+{% for p in payments %}<tr><td><a href="{{ url_for('student_detail',sid=p.case_id) }}">{{ p.student_name }} · #{{ p.case_number }} / {{ p.department }}</a></td><td>Rs. {{ "%.2f"|format(p.amount) }}</td><td>{{ p.purpose }}</td></tr>{% else %}<tr><td colspan="3" class="empty">No payments yet.</td></tr>{% endfor %}
+</tbody></table></div></div></div>
+{% endblock %}

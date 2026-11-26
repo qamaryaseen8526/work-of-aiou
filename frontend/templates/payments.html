@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block heading %}Payment Records{% endblock %}
+{% block content %}
+<div class="page-actions"><p class="muted">Each payment is linked to one specific case.</p><a class="btn btn-primary" href="{{ url_for('payment_new') }}">＋ Add Payment</a></div>
+<div class="panel"><div class="table-wrap"><table><thead><tr><th>Student</th><th>Case ID</th><th>Program / Department</th><th>Through Whom</th><th>Payment Given By</th><th>Amount</th><th>Date</th><th>Time</th><th>Purpose</th><th>Actions</th></tr></thead><tbody>
+{% for p in payments %}<tr><td>{{ p.student_name }}{% if p.roll_number %} · {{ p.roll_number }}{% endif %}</td><td><a href="{{ url_for('student_detail',sid=p.case_id) }}">#{{ p.case_number }}</a></td><td>{{ p.program }} · {{ p.department }}</td><td>{{ p.through_whom or '—' }}</td><td>{{ p.payment_given_by or '—' }}</td><td>Rs. {{ "%.2f"|format(p.amount) }}</td><td>{{ p.payment_date }}</td><td>{{ p.payment_time }}</td><td><span class="pill">{{ p.purpose }}</span></td><td class="actions">{% if current_role=='admin' %}<a href="{{ url_for('payment_edit',pid=p.id) }}">Edit</a><form method="post" action="{{ url_for('payment_delete',pid=p.id) }}" onsubmit="return confirm('Delete this payment?')"><input type="hidden" name="_csrf" value="{{ csrf_token }}"><button class="link-danger">Delete</button></form>{% else %}—{% endif %}</td></tr>
+{% else %}<tr><td colspan="10" class="empty">No payments recorded.</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}
